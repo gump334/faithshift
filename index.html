@@ -33,7 +33,7 @@
       <h1 id="hero-title">Same faith.<br><em>A higher you.</em></h1>
       <p class="lede">When work feels heavy, finances feel tight, or the people you love feel far away, FaithShift meets you each morning with one word from Scripture and one small step to live it out.</p>
       <div class="actions">
-        <a class="btn" href="mailto:faithshift@faithshiftapps.com?subject=Notify%20me%20when%20FaithShift%20launches&body=Please%20let%20me%20know%20when%20FaithShift%20is%20on%20the%20App%20Store.">Notify me at launch</a>
+        <a class="btn" href="#notify">Notify me at launch</a>
         <span class="badge"><i></i>Coming soon to iPhone</span>
       </div>
     </div>
@@ -109,7 +109,38 @@
       <img src="/assets/favicon-64.png" alt="" width="56" height="56" class="cta-mark">
       <h2 id="cta-title">Your next step can start tomorrow morning.</h2>
       <p class="lede">FaithShift is free to start, with Plus and Premium when you’re ready to go deeper.</p>
-      <div class="actions center"><a class="btn" href="mailto:faithshift@faithshiftapps.com?subject=Notify%20me%20when%20FaithShift%20launches&body=Please%20let%20me%20know%20when%20FaithShift%20is%20on%20the%20App%20Store.">Notify me at launch</a><a class="btn ghost" href="/plans.html">See plans</a></div>
+      <div class="actions center" style="flex-wrap:wrap;position:relative"><form id="notify" class="notify-form" novalidate>
+        <label for="notify-email" style="position:absolute;left:-9999px">Email address</label>
+        <input id="notify-email" type="email" name="email" required placeholder="you@email.com"
+               autocomplete="email" inputmode="email"
+               style="padding:12px 16px;border-radius:12px;border:1px solid rgba(0,0,0,.18);min-width:230px;font:inherit">
+        <input type="text" name="nickname" tabindex="-1" autocomplete="off" aria-hidden="true"
+               style="position:absolute;left:-9999px">
+        <button class="btn" type="submit">Notify me at launch</button>
+        <a class="btn ghost" href="/plans.html">See plans</a>
+        <p id="notify-msg" role="status" style="width:100%;margin:10px 0 0;font-size:.95rem"></p>
+      </form>
+      <script>
+      document.getElementById("notify").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var msg = document.getElementById("notify-msg");
+        var email = document.getElementById("notify-email").value.trim();
+        msg.textContent = "One moment\u2026";
+        try {
+          var r = await fetch("https://faithshift-coach.blackcloudgeeks.workers.dev/subscribe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: email, nickname: this.nickname.value })
+          });
+          var d = await r.json();
+          msg.textContent = r.ok ? "You\u2019re on the list \u2014 we\u2019ll email you the day FaithShift launches."
+                                 : (d.error || "Something went wrong \u2014 please try again.");
+          if (r.ok) this.reset();
+        } catch (err) {
+          msg.textContent = "Something went wrong \u2014 please check your connection and try again.";
+        }
+      });
+      </script></div>
     </div>
   </div>
 </section>
